@@ -114,6 +114,12 @@ if (changed) {
           ['systemctl', 'restart', `web-listener${port}`],
           { stdio: ['ignore', 'ignore', 'inherit'] },
         ));
+        // ideally our service would report back to systemctl once it is ready,
+        // but for now just wait a short time and assume that is long enough
+        // (this prevents both services being offline at once, and the slight
+        // buffer avoids issues if nginx hit the first while it is down then
+        // retries on the second a moment later)
+        await new Promise((resolve) => setTimeout(resolve, 1000));
       }
     }
     state.sites = newSites;

@@ -53,6 +53,7 @@ if ! echo " $* " | grep ' --nostart ' >/dev/null; then
   echo "restarting services";
 
   systemctl restart refacto4080.service;
+  sleep 1; # short delay to avoid shutting down both services simultaneously
   systemctl restart refacto4081.service;
 fi;
 
