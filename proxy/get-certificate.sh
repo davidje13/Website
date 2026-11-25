@@ -76,7 +76,7 @@ EOF
     -keyout /var/www/selfsigned/root.key -out /var/www/selfsigned/root.crt;
   echo "Generating CSR, config:";
   cat /var/www/selfsigned/site.conf;
-  openssl req -config /var/www/selfsigned/site.conf -nodes -sha256 -days 1 \
+  openssl req -config /var/www/selfsigned/site.conf -nodes -sha256 \
     -newkey rsa:2048 \
     -keyout /var/www/selfsigned/site.key -out /var/www/selfsigned/site.csr;
   echo "Self-signing certificate";
