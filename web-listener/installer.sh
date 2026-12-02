@@ -110,13 +110,11 @@ sed "s/((DOMAIN))/$DOMAIN/g" "$BASEDIR/site.conf" | \
   sudo tee /etc/nginx/sites-available/web-listener > /dev/null;
 sudo ln -s /etc/nginx/sites-available/web-listener /etc/nginx/sites-ready/web-listener;
 
-sed "s/((DOMAIN))/$DOMAIN/g" "$BASEDIR/root-https-deploy.conf" | \
-  sudo tee /etc/nginx/site-extras-available/root-https-deploy > /dev/null;
-sudo ln -s /etc/nginx/site-extras-available/root-https-deploy /etc/nginx/site-extras-ready/root-https-deploy;
-
-sed "s/((DOMAIN))/$DOMAIN/g" "$BASEDIR/root-https-web-listener.conf" | \
-  sudo tee /etc/nginx/site-extras-available/root-https-web-listener > /dev/null;
-sudo ln -s /etc/nginx/site-extras-available/root-https-web-listener /etc/nginx/site-extras-ready/root-https-web-listener;
+for CONFIG in $(ls "$BASEDIR/nginx-site-extras"); do
+  sed "s/((DOMAIN))/$DOMAIN/g" "$BASEDIR/nginx-site-extras/$CONFIG" | \
+    sudo tee "/etc/nginx/site-extras-available/$CONFIG" > /dev/null;
+  sudo ln -s "/etc/nginx/site-extras-available/$CONFIG" "/etc/nginx/site-extras-ready/$CONFIG";
+done;
 
 for SITE in $(ls "$BASEDIR/sites"); do
   if [ -d "$BASEDIR/sites/$SITE" ]; then
