@@ -26,7 +26,7 @@ fi;
 
 # Update packages
 
-set_node_version 24;
+set_node_version 26;
 set_nginx_repo;
 # warning: do not upgrade mongodb by more than one revision at a time
 # specifically: make sure that the following command result is correct before updating:
