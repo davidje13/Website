@@ -16,6 +16,15 @@ if install_config "$BASEDIR/config/keepalive.conf" /etc/ssh/sshd_config.d; then
   fi;
 fi;
 
+if install_config "$BASEDIR/config/post-quantum-kex.conf" /etc/ssh/sshd_config.d; then
+  if sudo sshd -t; then
+    sudo service sshd reload;
+  else
+    echo 'Post quantum key exchange config broke SSHD; reverting' >&2;
+    sudo rm /etc/ssh/sshd_config.d/post-quantum-kex.conf;
+  fi;
+fi;
+
 # Remove conflicting packages and unused AWS services
 
 # iptables -> nftables
