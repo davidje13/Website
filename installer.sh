@@ -37,6 +37,12 @@ set_mongodb_version '9.0' '9';
 sudo apt-get -o DPkg::Lock::Timeout=5 update;
 sudo DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=5 dist-upgrade -y;
 
+if ! systemctl status tmp.mount 2>/dev/null | grep 'Loaded: masked' >/dev/null; then
+  # do not use RAM disk for /tmp - the server does not have enough
+  sudo systemctl mask tmp.mount;
+  sudo touch /var/run/reboot-required;
+fi;
+
 if [ -f /var/run/reboot-required ]; then
   set +x;
   echo;

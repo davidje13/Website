@@ -49,8 +49,9 @@ install_config "$BASEDIR/config/60-disable-local-resolve.conf" /etc/systemd/reso
 
 install_config "$BASEDIR/config/21auto-upgrades-local" /etc/apt/apt.conf.d || true;
 install_config "$BASEDIR/config/51unattended-upgrades-local" /etc/apt/apt.conf.d || true;
-install_config "$BASEDIR/config/50-swappiness.conf" /etc/sysctl.d || true;
-install_config "$BASEDIR/config/50-hardening.conf" /etc/sysctl.d || true;
+# OS defaults defined in /etc/sysctl.d/50-default.conf
+install_config "$BASEDIR/config/51-swappiness.conf" /etc/sysctl.d || true;
+install_config "$BASEDIR/config/51-hardening.conf" /etc/sysctl.d || true;
 sudo sysctl --system;
 
 install_config "$BASEDIR/config/nftables.conf" /etc 0744 || true;
