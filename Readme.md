@@ -36,21 +36,25 @@ Deployment can be migrated to a new server (preserving data) using the `./migrat
 ## EC2
 
 Use an ED25519 key pair
+
 - for best security, generate a key locally:
+
    ```sh
    ssh-keygen -t ed25519 -N '' -C "website" -f ~/.ssh/website.pem
    ```
+
 - import the public key into AWS either via the UI
   (Network & Security &rarr; Key Pairs &rarr; Actions &rarr; Import Key Pair, copy contents of `website.pub` into box),
   or via the CLI:
-  ```
+
+  ```sh
   aws ec2 import-key-pair --key-name "website" --public-key-material "$(cat ~/.ssh/website.pub)"
   ```
 
 Launch an instance with the following config:
 
-- AMI: `ami-0306865c645d1899c` (Debian 12, 64-bit, Intel)
-- Architecture: Intel (note: MongoDB does not currently provide binaries for Debian on ARM)
+- AMI: `ami-073f149603898e301` (Debian 13, 64-bit, Intel)
+- Architecture: 64-bit x86 Intel (note: MongoDB does not currently provide binaries for Debian on ARM)
 - Instance Type: t3.micro
 - Key pair: as created earlier
 - Use a security group which allows "All traffic" outbound (IPv4 and IPv6), and inbound traffic on:

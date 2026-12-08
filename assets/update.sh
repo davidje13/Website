@@ -51,18 +51,21 @@ EOF
 )";
 
 if ! [ -f "$ASSETS_DIR/content/AND.license" ]; then
-  curl -fsSL "https://raw.githubusercontent.com/adobe-fonts/adobe-notdef/refs/heads/master/LICENSE.md" > "$ASSETS_DIR/content/AND.license";
-  curl -fsSL "https://raw.githubusercontent.com/googlefonts/noto-emoji/refs/heads/main/fonts/LICENSE" > "$ASSETS_DIR/content/NotoColorEmoji.license";
-  curl -fsSL "https://raw.githubusercontent.com/google/fonts/refs/heads/main/ofl/notoemoji/OFL.txt" > "$ASSETS_DIR/content/NotoEmoji.license";
-  curl -fsSL "https://raw.githubusercontent.com/notofonts/noto-cjk/refs/heads/main/Sans/LICENSE" > "$ASSETS_DIR/content/NotoCJK.license";
-  curl -fsSL "https://raw.githubusercontent.com/notofonts/notofonts.github.io/refs/heads/main/fonts/LICENSE" > "$ASSETS_DIR/content/Noto.license";
+  curl -fsSL "https://raw.githubusercontent.com/adobe-fonts/adobe-notdef/refs/heads/master/LICENSE.md" > "$ASSETS_DIR/content/AND.license" || echo "Warning: failed to download asset: AND.license" >&2;
+  curl -fsSL "https://raw.githubusercontent.com/googlefonts/noto-emoji/refs/heads/main/2D/fonts/LICENSE" > "$ASSETS_DIR/content/NotoColorEmoji.license" || echo "Warning: failed to download asset: NotoColorEmoji.license" >&2;
+  curl -fsSL "https://raw.githubusercontent.com/google/fonts/refs/heads/main/ofl/notoemoji/OFL.txt" > "$ASSETS_DIR/content/NotoEmoji.license" || echo "Warning: failed to download asset: NotoEmoji.license" >&2;
+  curl -fsSL "https://raw.githubusercontent.com/notofonts/noto-cjk/refs/heads/main/Sans/LICENSE" > "$ASSETS_DIR/content/NotoCJK.license" || echo "Warning: failed to download asset: NotoCJK.license" >&2;
+  curl -fsSL "https://raw.githubusercontent.com/notofonts/notofonts.github.io/refs/heads/main/fonts/LICENSE" > "$ASSETS_DIR/content/Noto.license" || echo "Warning: failed to download asset: Noto.license" >&2;
 fi;
 for ASSET in $ASSET_SOURCES; do
   FILE="$ASSETS_DIR/content/$(basename "$ASSET")";
   if ! [ -f "$FILE" ]; then
     # ideally we would rely on --timestamping to fetch files if they have changed, but githubusercontent does not check if-modified-since
-    wget --no-directories --timestamping --max-redirect=0 -P "$ASSETS_DIR/content" "$ASSET";
-    chmod 0644 "$FILE";
+    if wget --no-directories --timestamping --max-redirect=0 -P "$ASSETS_DIR/content" "$ASSET"; then
+      chmod 0644 "$FILE";
+    else
+      echo "Warning: failed to download asset: $ASSET" >&2;
+    fi;
   fi;
   if ! [ -f "$FILE.gz" ] || [ "$FILE" -nt "$FILE.gz" ]; then
     rm "$FILE.gz" || true;
