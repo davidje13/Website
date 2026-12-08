@@ -13,6 +13,7 @@ sudo systemctl disable --now web-listener-updater.timer || true;
 
 if ! id -u web-listener-updater >/dev/null 2>&1; then
   sudo useradd --system --user-group web-listener-updater --shell /usr/sbin/nologin --create-home;
+  sudo chmod 0755 /home/web-listener-updater; # ensure installed package is discoverable by web-listener-runner
 fi;
 if ! id -u web-listener-runner >/dev/null 2>&1; then
   sudo useradd --system --user-group web-listener-runner --shell /usr/sbin/nologin --home /nonexistent;
