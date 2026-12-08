@@ -125,7 +125,7 @@ if [ "$LOAD_BACKUP" = "true" ]; then
     set -x;
   fi;
   if [ -n "$REFACTO_DATA_FILE" ] && [ "$REFACTO_DATA_FILE" != "none" ]; then
-    "$BASEDIR/restore.sh" "$REFACTO_DATA_FILE";
+    "$BASEDIR/restore.sh" "$REFACTO_DATA_FILE" --nostart;
   fi;
 fi;
 

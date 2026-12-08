@@ -16,6 +16,8 @@ mongorestore temp-backup/dump;
 rm -rf temp-backup;
 
 SERVICE_PORTS="4080 4081";
-for PORT in $SERVICE_PORTS; do
-  sudo systemctl restart "refacto$PORT.service";
-done;
+if ! echo " $* " | grep ' --nostart ' >/dev/null; then
+  for PORT in $SERVICE_PORTS; do
+    sudo systemctl restart "refacto$PORT.service";
+  done;
+fi;
