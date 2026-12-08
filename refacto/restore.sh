@@ -12,7 +12,11 @@ fi;
 rm -rf temp-backup || true;
 mkdir -p temp-backup;
 tar -xzf "$1" -C temp-backup;
-mongorestore temp-backup/dump;
+if ! grep 'authorization: enabled' < /etc/mongod.conf > /dev/null; then
+  mongorestore temp-backup/dump;
+else
+  sudo cat "$BASEDIR/../env/mongo-admin-password" | mongorestore --authenticationDatabase=admin -u admin temp-backup/dump;
+fi;
 rm -rf temp-backup;
 
 SERVICE_PORTS="4080 4081";

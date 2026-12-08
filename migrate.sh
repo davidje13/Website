@@ -110,21 +110,25 @@ ssh -Ti "$NEW_KEY" "$NEW_SERVER_USER@$NEW_SERVER" \
 
 # Update DNS or elastic IP (partial outage begins)
 echo;
-echo "Action required: Update DNS records or elastic IP - this will begin the service outage window.";
-echo "Also remember to remove the self-signed certificate from your browser.";
-echo "Press enter to continue.";
-read NEXT;
-echo;
-echo "$(date) Partial outage begins";
-echo;
-printf "If elastic IP was reassigned, enter the new hostname for the old server (no longer using the elastic IP) here (else leave blank): ";
+echo "Action required:";
+echo " 1. Remove the self-signed certificate from your browser.";
+echo " 2. Update DNS records and/or elastic IP - this will begin the service outage window.";
+echo " 3. If elastic IP was reassigned, enter the new hostname for the old server (no longer using the elastic IP), else just press enter when ready to continue: ";
 read UPDATED_OLD_SERVER;
 if [ -n "$UPDATED_OLD_SERVER" ]; then
+  # update known hosts to avoid SSL errors/warnings now that hosts have changed
+  rm ~/.ssh/known_hosts.backup || true;
+  mv ~/.ssh/known_hosts ~/.ssh/known_hosts.backup;
+  grep -v "^$UPDATED_OLD_SERVER " < ~/.ssh/known_hosts.backup \
+  | sed "s#^$OLD_SERVER #$UPDATED_OLD_SERVER #" \
+  | sed "s#^$NEW_SERVER #$OLD_SERVER #" \
+  > ~/.ssh/known_hosts;
+
   NEW_SERVER="$OLD_SERVER";
   OLD_SERVER="$UPDATED_OLD_SERVER";
 fi;
 
-# Shut down services (guarantee no data changes) and create offline backup (full outage begins)
+# Shut down services (guarantee no data changes) and create offline backup (outage begins)
 echo "Shutting down old server and creating offline backup";
 echo "$(date) Full outage begins";
 ssh -Ti "$OLD_KEY" "$OLD_SERVER_USER@$OLD_SERVER" \
@@ -147,6 +151,8 @@ echo "$(date) Outage ends";
 echo "Turning off nginx on old server";
 ssh -Ti "$OLD_KEY" "$OLD_SERVER_USER@$OLD_SERVER" \
   'sudo systemctl disable --now nginx';
+
+rm ~/.ssh/known_hosts.backup || true;
 
 echo;
 echo "Deployment complete. The old server is still running. You may wish to download logs before terminating it.";
