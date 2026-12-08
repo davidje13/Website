@@ -25,6 +25,14 @@ if install_config "$BASEDIR/config/post-quantum-kex.conf" /etc/ssh/sshd_config.d
   fi;
 fi;
 
+# disable unused Virtual Host SSH tunnel
+# https://github.com/systemd/systemd/issues/42188
+# https://github.com/systemd/systemd/issues/39640
+if ! grep 'systemd.ssh_auto' < /etc/default/grub >/dev/null; then
+  echo 'GRUB_CMDLINE_LINUX="$GRUB_CMDLINE_LINUX systemd.ssh_auto=no"' | sudo tee -a /etc/default/grub >/dev/null;
+  sudo update-grub; # auto-updates /boot/grub/grub.cfg
+fi;
+
 # Remove conflicting packages and unused AWS services
 
 # iptables -> nftables
