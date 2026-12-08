@@ -304,7 +304,7 @@ To view all recent nginx access logs:
 
 ```sh
 ( cat /var/log/nginx/access.log /var/log/nginx/access.log.1; gunzip -c /var/log/nginx/access.log.*.gz ) \
-| awk '{ print $4 " " $5 " " $1 " " substr($0, length($1 $2 $3 $4 $5) + 6) }' | sort | less
+| sort | less
 ```
 
 To view all recent Refacto logs:
