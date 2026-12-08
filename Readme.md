@@ -73,7 +73,7 @@ Launch an instance with the following config:
 {
   "MaxCount": 1,
   "MinCount": 1,
-  "ImageId": "ami-0306865c645d1899c",
+  "ImageId": "ami-073f149603898e301",
   "InstanceType": "t3.micro",
   "KeyName": "website",
   "DisableApiTermination": true,

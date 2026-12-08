@@ -58,7 +58,6 @@ ssh -qTi "$OLD_KEY" "$OLD_SERVER_USER@$OLD_SERVER" \
 # Install additional sites
 echo;
 echo "Action required: Install any additional sites and their data.";
-echo "Also if DNS will be updated, set a low TTL now.";
 echo;
 echo "ssh -i '$NEW_KEY' '$NEW_SERVER_USER@$NEW_SERVER'";
 echo;
@@ -108,12 +107,14 @@ echo "Shutting down new server";
 ssh -Ti "$NEW_KEY" "$NEW_SERVER_USER@$NEW_SERVER" \
   'sudo systemctl disable --now nginx';
 
-# Update DNS or elastic IP (partial outage begins)
+# Update DNS or elastic IP (outage begins)
 echo;
 echo "Action required:";
 echo " 1. Remove the self-signed certificate from your browser.";
-echo " 2. Update DNS records and/or elastic IP - this will begin the service outage window.";
-echo " 3. If elastic IP was reassigned, enter the new hostname for the old server (no longer using the elastic IP), else just press enter when ready to continue: ";
+echo " 2. From these steps onwards, the outage begins:";
+echo "   a. Note IPv6 address used by old server, detach it, and attach the same address to the new server.";
+echo "   b. Update elastic IPv4 address to point to new server.";
+echo " 3. Enter the new hostname for the old server (if unchanged, just press enter when ready to continue): ";
 read UPDATED_OLD_SERVER;
 if [ -n "$UPDATED_OLD_SERVER" ]; then
   # update known hosts to avoid SSL errors/warnings now that hosts have changed
@@ -128,9 +129,10 @@ if [ -n "$UPDATED_OLD_SERVER" ]; then
   OLD_SERVER="$UPDATED_OLD_SERVER";
 fi;
 
-# Shut down services (guarantee no data changes) and create offline backup (outage begins)
+echo "$(date) Outage begins";
+
+# Shut down services (guarantee no data changes) and create offline backup
 echo "Shutting down old server and creating offline backup";
-echo "$(date) Full outage begins";
 ssh -Ti "$OLD_KEY" "$OLD_SERVER_USER@$OLD_SERVER" \
   'mkdir -p old-backups; rm backup-*-online.tar.gz backup-*-offline.tar.gz || true; mv backup-*.tar.gz old-backups || true; Website/refacto/backup.sh --offline && cp backup-refacto-*.tar.gz backup-refacto-migrate-offline.tar.gz';
 
