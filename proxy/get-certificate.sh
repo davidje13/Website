@@ -72,6 +72,7 @@ EOF
 
   echo "Generating self-signed root CA";
   openssl req -config /var/www/selfsigned/root.conf -x509 -new -nodes -sha256 -days 1 \
+    -addext basicConstraints=critical,CA:TRUE,pathlen:1 \
     -newkey rsa:4096 \
     -keyout /var/www/selfsigned/root.key -out /var/www/selfsigned/root.crt;
   echo "Generating CSR, config:";
