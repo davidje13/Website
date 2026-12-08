@@ -1,6 +1,7 @@
 #!/bin/sh
 set -ex
 
+BASEDIR="$(dirname "$0")";
 BACKUP_FILE="$1";
 
 if [ -z "$BACKUP_FILE" ]; then
